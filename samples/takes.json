@@ -1,0 +1,5 @@
+{
+  "A": {"take_id": "A", "frames": [11, 12, 13, 14, 15, 16], "source": {"session": "morning", "speaker": "Lin"}},
+  "B": {"take_id": "B", "frames": [21, 22, 23], "source": {"session": "retake", "speaker": "Qiao"}},
+  "Z": {"take_id": "Z", "frames": [31, 0, 32, 33], "source": {"session": "morning", "speaker": "Chen"}}
+}
