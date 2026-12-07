@@ -77,7 +77,8 @@ def _write_request(db, path, body):
         require_fields(body, 'take_id', 'frames', 'source')
         return ingest_take(db, **body).to_dict()
     if path == '/edit':
-        return apply_edit(db, body).to_dict()
+        result = apply_edit(db, body)
+        return result.to_dict() if hasattr(result, 'to_dict') else result
     if path == '/preview':
         require_fields(body, 'program', 'revision', 'start', 'stop')
         program = identifier(body['program'], 'program')

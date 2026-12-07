@@ -1,8 +1,11 @@
+from dataclasses import replace as dataclass_replace
+
 from preview.assets import find_preview_asset, store_preview_asset
 from preview.sources import trace_window_sources
 from preview.windows import validate_window
 from recording.catalog import read_take, read_take_frames
 from recording.frames import SILENCE_FRAME
+from timeline.layers import clip_audio
 from timeline.revisions import read_revision
 
 
@@ -15,7 +18,14 @@ def compose_window(db, revision, window):
             takes[take_id] = read_take(db, take_id)
         return takes[take_id]
 
-    sources = tuple(trace_window_sources(revision.clips, window, load_take))
+    def audio_for(clip):
+        return clip_audio(revision.meta, clip)
+
+    traced = tuple(trace_window_sources(revision.clips, window, audio_for))
+    sources = tuple(
+        dataclass_replace(segment, source=load_take(segment.take_id).source if segment.take_id is not None else None)
+        for segment in traced
+    )
     frames = []
     for segment in sources:
         if segment.take_id is None:

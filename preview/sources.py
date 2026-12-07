@@ -30,12 +30,7 @@ class PreviewSource:
         }
 
 
-def source_span_for_overlap(clip, overlap):
-    offset = clip.source_start - clip.start
-    return PreviewWindow(overlap.start + offset, overlap.stop + offset)
-
-
-def trace_window_sources(clips, window, read_take):
+def trace_window_sources(clips, window, audio_for):
     cursor = window.start
     for clip in clips:
         if clip.start >= window.stop:
@@ -45,8 +40,12 @@ def trace_window_sources(clips, window, read_take):
             continue
         if cursor < overlap.start:
             yield PreviewSource(PreviewWindow(cursor, overlap.start))
-        take = read_take(clip.take_id)
-        yield PreviewSource(overlap, take.take_id, source_span_for_overlap(clip, overlap), take.source)
+        take_id, source_start, source_stop = audio_for(clip)
+        offset = source_start - clip.start
+        yield PreviewSource(
+            overlap, take_id,
+            PreviewWindow(overlap.start + offset, overlap.stop + offset),
+        )
         cursor = overlap.stop
     if cursor < window.stop:
         yield PreviewSource(PreviewWindow(cursor, window.stop))
